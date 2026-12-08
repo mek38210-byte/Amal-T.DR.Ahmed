@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strategic Culture, Institutional Risk & Public Policy Decision-Making</title>
+  <style>
+    :root {
+      --bg-obsidian: #050a14;
+      --bg-navy: #0b1528;
+      --glass-card: rgba(8, 15, 29, 0.68);
+      --glass-hud: rgba(6, 12, 24, 0.82);
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --cyan: #38bdf8;
+      --crimson: #ef4444;
+      --emerald: #10b981;
+      --text-white: #f8fafc;
+      --text-slate: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      color: var(--text-white);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    body.pseudo-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 99999 !important;
+    }
+
+    /* 3D Animated Tactical Background Canvas */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Subtle edge vignette so center 3D graphics remain vivid & bright */
+    .vignette-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(5, 10, 20, 0.04) 0%, rgba(5, 10, 20, 0.56) 100%);
+    }
+
+    /* Top HUD Bar */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      z-index: 40;
+      background: var(--glass-hud);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.25rem;
+      gap: 0.75rem;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .hud-pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 12px var(--gold);
+      flex-shrink: 0;
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.6; }
+    }
+
+    .hud-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--gold-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .dot-btn {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(148, 163, 184, 0.25);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .dot-btn:hover {
+      background: var(--cyan);
+      transform: scale(1.2);
+    }
+
+    .dot-btn.active {
+      width: 28px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .slide-counter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(11, 21, 40, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.32rem 0.65rem;
+      border-radius: 0.5rem;
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.38rem 0.75rem;
+      border-radius: 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(11, 21, 40, 0.85);
+      color: var(--text-white);
+    }
+
+    .hud-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .hud-btn.gold-btn {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(11, 21, 40, 0.9));
+      color: #fef3c7;
+    }
+
+    .hud-btn.gold-btn:hover {
+      border-color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.38), rgba(11, 21, 40, 0.95));
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.3);
+    }
+
+    .kbd-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.7rem;
+      padding: 0.08rem 0.36rem;
+      border-radius: 0.3rem;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--gold-bright);
+    }
+
+    /* 3D Perspective Stage */
+    .stage-3d {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: calc(100vh - 116px);
+      margin-top: 58px;
+      perspective: 1400px;
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1.25rem;
+    }
+
+    /* Slide Container with 3D Depth Transitions */
+    .slide {
+      position: absolute;
+      width: 100%;
+      max-width: 1300px;
+      height: 100%;
+      max-height: 780px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0.85rem 1.15rem 1.25rem;
+      transform-style: preserve-3d;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(60px, 0, -240px) rotateY(-18deg) scale(0.92);
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 158, 11, 0.45) rgba(11, 21, 40, 0.3);
+    }
+
+    .slide::-webkit-scrollbar { width: 6px; }
+    .slide::-webkit-scrollbar-track { background: rgba(11, 21, 40, 0.3); border-radius: 999px; }
+    .slide::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.5); border-radius: 999px; }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+    }
+
+    .slide.exit-prev {
+      opacity: 0;
+      transform: translate3d(-90px, 0, -240px) rotateY(18deg) scale(0.9);
+    }
+
+    .slide.exit-next {
+      opacity: 0;
+      transform: translate3d(90px, 0, -240px) rotateY(-18deg) scale(0.9);
+    }
+
+    /* Glassmorphic 3D Cards */
+    .card-3d {
+      position: relative;
+      background: var(--glass-card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 1.1rem;
+      padding: 1.25rem 1.4rem;
+      box-shadow: 0 18px 38px -12px rgba(2, 6, 23, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transform-style: preserve-3d;
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .card-3d:hover {
+      border-color: rgba(251, 191, 36, 0.72);
+      box-shadow: 0 24px 48px -10px rgba(2, 6, 23, 0.9), 0 0 22px rgba(245, 158, 11, 0.2);
+    }
+
+    .card-3d.cyan-border { border-color: rgba(56, 189, 248, 0.35); }
+    .card-3d.cyan-border:hover { border-color: rgba(56, 189, 248, 0.78); box-shadow: 0 24px 48px -10px rgba(2, 6, 23, 0.9), 0 0 22px rgba(56, 189, 248, 0.22); }
+
+    .card-3d.crimson-border { border-color: rgba(239, 68, 68, 0.38); }
+    .card-3d.crimson-border:hover { border-color: rgba(239, 68, 68, 0.8); box-shadow: 0 24px 48px -10px rgba(2, 6, 23, 0.9), 0 0 22px rgba(239, 68, 68, 0.22); }
+
+    .card-3d.emerald-border { border-color: rgba(16, 185, 129, 0.38); }
+    .card-3d.emerald-border:hover { border-color: rgba(16, 185, 129, 0.8); box-shadow: 0 24px 48px -10px rgba(2, 6, 23, 0.9), 0 0 22px rgba(16, 185, 129, 0.22); }
+
+    /* Dynamic Glare Reflection on 3D Hover */
+    .card-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.16), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .card-3d:hover .card-glare {
+      opacity: 1;
+    }
+
+    /* Elevated 3D Depth Layers Inside Cards */
+    .elevate-z {
+      transform: translateZ(24px);
+    }
+
+    .elevate-z-sm {
+      transform: translateZ(14px);
+    }
+
+    /* Staggered 3D Entrance Animation */
+    .slide.active .anim-3d {
+      animation: popIn3D 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--d, 0) * 85ms);
+    }
+
+    @keyframes popIn3D {
+      0% {
+        opacity: 0;
+        transform: perspective(1000px) rotateX(-14deg) translateZ(-65px) translateY(22px);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(1000px) rotateX(0deg) translateZ(0px) translateY(0px);
+      }
+    }
+
+    /* Rotating 3D CSS Tactical Cube on Slide 1 */
+    .cube-viewport {
+      width: 132px;
+      height: 132px;
+      perspective: 650px;
+      margin: 0 auto;
+    }
+
+    .tactical-cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: spinCube 16s linear infinite;
+    }
+
+    .tactical-cube:hover {
+      animation-play-state: paused;
+    }
+
+    .cube-face {
+      position: absolute;
+      width: 132px;
+      height: 132px;
+      background: rgba(8, 18, 36, 0.85);
+      border: 1.5px solid var(--gold-bright);
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.35), 0 0 14px rgba(245, 158, 11, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--gold-bright);
+      backface-visibility: visible;
+    }
+
+    .cube-face span.sub {
+      font-size: 0.62rem;
+      color: var(--cyan);
+      margin-top: 0.25rem;
+      font-weight: 600;
+    }
+
+    .face-front  { transform: rotateY(0deg) translateZ(66px); }
+    .face-back   { transform: rotateY(180deg) translateZ(66px); }
+    .face-right  { transform: rotateY(90deg) translateZ(66px); border-color: var(--cyan); }
+    .face-left   { transform: rotateY(-90deg) translateZ(66px); border-color: var(--cyan); }
+    .face-top    { transform: rotateX(90deg) translateZ(66px); border-color: var(--emerald); }
+    .face-bottom { transform: rotateX(-90deg) translateZ(66px); border-color: var(--crimson); }
+
+    @keyframes spinCube {
+      0%   { transform: rotateX(-16deg) rotateY(0deg); }
+      50%  { transform: rotateX(16deg) rotateY(180deg); }
+      100% { transform: rotateX(-16deg) rotateY(360deg); }
+    }
+
+    /* Typography & Layout Utilities */
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold-bright);
+      margin-bottom: 0.35rem;
+    }
+
+    .eyebrow.cyan { color: var(--cyan); }
+    .eyebrow.crimson { color: var(--crimson); }
+    .eyebrow.emerald { color: var(--emerald); }
+
+    .slide-h2 {
+      font-size: clamp(1.35rem, 2.3vw, 2rem);
+      font-weight: 900;
+      line-height: 1.2;
+      color: var(--text-white);
+      margin-bottom: 0.85rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.95rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-gold { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.5); color: var(--gold-bright); }
+    .badge-cyan { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.48); color: var(--cyan); }
+    .badge-crimson { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .badge-emerald { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 0.65rem;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 1.15rem;
+      font-size: 0.9rem;
+      line-height: 1.52;
+      color: var(--text-slate);
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.52rem;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .bullet-list.cyan li::before { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .bullet-list.crimson li::before { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
+    .bullet-list.emerald li::before { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+    .bullet-list strong {
+      color: var(--text-white);
+      font-weight: 700;
+    }
+
+    /* Slide 1 Specific Layout */
+    .slide1-layout {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+      gap: 0.9rem;
+    }
+
+    .hero-top-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .book-title {
+      font-size: clamp(1.2rem, 2vw, 1.65rem);
+      font-weight: 900;
+      color: var(--text-white);
+      margin-top: 0.45rem;
+    }
+
+    .author-line {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.92rem;
+    }
+
+    .supervisor-box {
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      text-align: center;
+      border: 1.5px solid rgba(251, 191, 36, 0.6);
+      background: linear-gradient(135deg, rgba(11, 21, 40, 0.82), rgba(245, 158, 11, 0.14), rgba(11, 21, 40, 0.82));
+      padding: 0.95rem 1.5rem;
+    }
+
+    .supervisor-name {
+      font-size: clamp(1.3rem, 2.4vw, 1.95rem);
+      font-weight: 900;
+      background: linear-gradient(90deg, #fde68a, #fbbf24, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 0.25rem;
+    }
+
+    .student-box {
+      max-width: 620px;
+      width: 100%;
+      margin: 0 auto;
+      text-align: center;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    /* Bottom Floating Navigation Bar */
+    .nav-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      z-index: 40;
+      background: var(--glass-hud);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.48rem 1.15rem;
+      border-radius: 0.65rem;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(11, 21, 40, 0.9);
+      color: var(--gold-bright);
+      transition: all 0.22s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: var(--gold-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.28);
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(56, 189, 248, 0.22));
+      color: var(--text-white);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .nav-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Arabic Speaker Notes Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      background: rgba(11, 21, 40, 0.95);
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 1.15rem;
+      padding: 1.5rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(245, 158, 11, 0.22);
+      direction: rtl;
+      text-align: right;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      z-index: 90;
+      background: rgba(11, 21, 40, 0.94);
+      border: 1px solid var(--gold-bright);
+      color: #fef3c7;
+      padding: 0.45rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .hero-top-row { grid-template-columns: 1fr; }
+      .cube-viewport { display: none; }
+    }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .hud-title { display: none; }
+      .nav-hint { display: none; }
+      .btn-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Viewport 3D Tactical Background Canvas -->
+  <canvas id="bgCanvas"></canvas>
+  <div class="vignette-overlay"></div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast">Fullscreen Toggled</div>
+
+  <!-- Top HUD Bar -->
+  <header class="hud-top">
+    <div class="hud-brand">
+      <span class="hud-pulse"></span>
+      <span class="hud-title">STRATEGIC CULTURE, INSTITUTIONAL RISK &amp; PUBLIC POLICY</span>
+    </div>
+
+    <div id="hudDots" class="hud-dots" aria-label="Slide Progress"></div>
+
+    <div class="hud-actions">
+      <span id="slideCounter" class="slide-counter">01 / 08</span>
+      <button type="button" class="hud-btn" onclick="toggleNotesModal()" title="Open Arabic Speaker Notes (Shortcut: A)">
+        <span class="kbd-tag">A</span>
+        <span class="btn-label">Arabic Notes</span>
+      </button>
+      <button type="button" class="hud-btn gold-btn" onclick="toggleFullScreen()" title="Toggle Fullscreen (Shortcut: F)">
+        <span class="kbd-tag">F</span>
+        <span class="btn-label">Fullscreen</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 3D Presentation Stage -->
+  <main class="stage-3d" id="stage3D">
+
+    <!-- ===================================================================
+         SLIDE 1: TITLE & ACADEMIC CREDITS (EXACT SPECIFIED HIERARCHY)
+         1. First (Top): The Two Books & Two Scholars
+         2. Second (Supervisor): Prof. Dr. Ahmed El-Shoura Abu Zaid
+         3. Third (Student): Amal Emad
+    ==================================================================== -->
+    <section class="slide active" data-slide="0">
+      <div class="slide1-layout">
+
+        <!-- 1. FIRST (TOP HERO SECTION): THE TWO BOOKS & TWO SCHOLARS + 3D CUBE -->
+        <div class="hero-top-row anim-3d" style="--d: 0;">
+          <div>
+            <span class="badge badge-cyan" style="margin-bottom: 0.55rem;">
+              1. Foundational Texts &amp; Scholars Under Critical Review
+            </span>
+            <div class="grid-2">
+              <!-- Book 1 -->
+              <div class="card-3d" data-tilt>
+                <div class="card-glare"></div>
+                <div class="elevate-z">
+                  <span class="badge badge-gold">Book I • 1973</span>
+                  <h1 class="book-title"><em>The Arab Mind</em></h1>
+                  <div class="author-line">
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">Cultural Anthropologist:</span>
+                    <strong style="color: var(--gold-bright); font-size: 1.05rem;">Raphael Patai</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Book 2 -->
+              <div class="card-3d cyan-border" data-tilt>
+                <div class="card-glare"></div>
+                <div class="elevate-z">
+                  <span class="badge badge-cyan">Book II • 1999</span>
+                  <h1 class="book-title"><em>Why Arabs Lose Wars</em></h1>
+                  <div class="author-line">
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">Strategic Military Analyst:</span>
+                    <strong style="color: var(--cyan); font-size: 1.05rem;">Norvell B. De Atkine</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rotating 3D CSS Tactical Cube -->
+          <div class="cube-viewport" title="3D Strategic Command Emblem">
+            <div class="tactical-cube">
+              <div class="cube-face face-front">THE ARAB MIND<span class="sub">Raphael Patai (1973)</span></div>
+              <div class="cube-face face-back">WHY ARABS LOSE WARS<span class="sub">De Atkine (1999)</span></div>
+              <div class="cube-face face-right">INSTITUTIONAL RISK<span class="sub">Governance Architecture</span></div>
+              <div class="cube-face face-left">DECISION SYSTEMS<span class="sub">Command &amp; Control</span></div>
+              <div class="cube-face face-top">PUBLIC POLICY<span class="sub">Crisis Resilience</span></div>
+              <div class="cube-face face-bottom">CRITICAL AUDIT<span class="sub">Culture vs. Structure</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. SECOND (SUPERVISOR SECTION) -->
+        <div class="card-3d supervisor-box anim-3d" style="--d: 1;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <div style="font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #fde68a;">
+              2. Supervised By
+            </div>
+            <div class="supervisor-name">Prof. Dr. Ahmed El-Shoura Abu Zaid</div>
+          </div>
+        </div>
+
+        <!-- 3. THIRD (STUDENT SECTION) -->
+        <div class="card-3d emerald-border student-box anim-3d" style="--d: 2;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z-sm" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; justify-content: center;">
+            <span class="badge badge-emerald">3. Prepared &amp; Presented By</span>
+            <span style="font-size: 1.35rem; font-weight: 900; color: var(--text-white);">Amal Emad</span>
+          </div>
+        </div>
+
+        <!-- Subtitle / Course Scope Banner -->
+        <div class="card-3d cyan-border anim-3d" style="--d: 3; text-align: center; padding: 0.7rem 1rem;">
+          <p style="font-size: 0.88rem; font-weight: 600; color: var(--text-slate);">
+            <strong style="color: var(--cyan);">Scope of Inquiry:</strong> Critical Reading in Cultural, Institutional &amp; Administrative Factors in Risk Management and Public Policy Decision-Making
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 2: WHO ARE THE TWO SCHOLARS? (INTELLECTUAL & STRATEGIC PROFILES)
+    ==================================================================== -->
+    <section class="slide" data-slide="1">
+      <span class="eyebrow">01 • Intellectual &amp; Strategic Profiles</span>
+      <h2 class="slide-h2">Who Are the Two Scholars?</h2>
+
+      <div class="grid-2">
+        <!-- Raphael Patai -->
+        <div class="card-3d anim-3d" style="--d: 1;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+              <h3 style="font-size: 1.25rem; font-weight: 900; color: var(--gold-bright);">Raphael Patai (1910–1996)</h3>
+              <span class="badge badge-gold">Anthropology</span>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--cyan); font-weight: 700;">
+              Hungarian-Born Cultural Anthropologist &amp; Ethnographer • Author of <em>The Arab Mind</em> (1973)
+            </p>
+            <ul class="bullet-list">
+              <li><strong>Academic Background:</strong> Earned doctorates from the Hebrew University of Jerusalem and Columbia University; taught anthropology at Princeton, Columbia, and the University of Pennsylvania.</li>
+              <li><strong>Analytical Focus:</strong> Examined collective psychology, socialization, Arabic linguistic patterns, honor-shame dynamics, and kinship structures across Arab societies.</li>
+              <li><strong>Methodological Lens:</strong> Classic "culture and personality" anthropology treating shared social norms as primary drivers of political and organizational behavior.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Norvell B. De Atkine -->
+        <div class="card-3d cyan-border anim-3d" style="--d: 2;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+              <h3 style="font-size: 1.25rem; font-weight: 900; color: var(--cyan);">Norvell B. De Atkine</h3>
+              <span class="badge badge-cyan">Military Strategy</span>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--gold-bright); font-weight: 700;">
+              Retired U.S. Army Colonel &amp; Middle East Foreign Area Officer • Author of <em>Why Arabs Lose Wars</em> (1999)
+            </p>
+            <ul class="bullet-list cyan">
+              <li><strong>Operational Background:</strong> Served decades as a U.S. defense attaché, military advisor, and Director of Middle East Studies at the JFK Special Warfare Center.</li>
+              <li><strong>Analytical Focus:</strong> Evaluated operational command structures, technical training, information flows, and officer-enlisted dynamics from direct advisory experience.</li>
+              <li><strong>Methodological Lens:</strong> Pragmatic organizational and battlefield execution analysis translating socio-cultural traits into institutional command vulnerabilities.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytical Bridge -->
+      <div class="card-3d emerald-border anim-3d" style="--d: 3; margin-top: 1rem;" data-tilt>
+        <div class="card-glare"></div>
+        <div class="elevate-z-sm" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+          <span class="badge badge-emerald">Analytical Bridge</span>
+          <p style="font-size: 0.9rem; color: var(--text-slate); line-height: 1.5; flex: 1;">
+            Connecting <strong style="color: var(--gold-bright);">Patai's macro-level socio-cultural anthropology</strong> with <strong style="color: var(--cyan);">De Atkine's micro-level organizational execution</strong> reveals how social norms interact with hierarchical bureaucratic incentives inside public institutions.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 3: CORE THESES & KEY ARGUMENTS
+    ==================================================================== -->
+    <section class="slide" data-slide="2">
+      <span class="eyebrow cyan">02 • Core Theses &amp; Key Arguments</span>
+      <h2 class="slide-h2">Comparative Breakdown of Both Frameworks</h2>
+
+      <div class="grid-2">
+        <!-- Patai's Core Ideas -->
+        <div class="card-3d anim-3d" style="--d: 1;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <span class="badge badge-gold" style="margin-bottom: 0.5rem;">Patai's Core Ideas • <em>The Arab Mind</em></span>
+            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-white); margin-bottom: 0.4rem;">
+              Socio-Cultural &amp; Behavioral Drivers
+            </h3>
+            <ul class="bullet-list">
+              <li>
+                <strong>Kinship &amp; In-Group Loyalty:</strong> Primary allegiance is directed toward family, clan, or personal patronage networks rather than abstract, impersonal state institutions.
+              </li>
+              <li>
+                <strong>Honor, Shame &amp; Face-Saving:</strong> Avoiding public embarrassment or loss of status takes precedence over candid error admission and transparent self-correction.
+              </li>
+              <li>
+                <strong>Rhetoric vs. Execution:</strong> High cultural prestige is attached to eloquent verbal expression and grand strategic declarations over incremental operational follow-through.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- De Atkine's Core Ideas -->
+        <div class="card-3d cyan-border anim-3d" style="--d: 2;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <span class="badge badge-cyan" style="margin-bottom: 0.5rem;">De Atkine's Core Ideas • <em>Why Arabs Lose Wars</em></span>
+            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-white); margin-bottom: 0.4rem;">
+              Command, Information &amp; Training Bottlenecks
+            </h3>
+            <ul class="bullet-list cyan">
+              <li>
+                <strong>Information Hoarding:</strong> Technical knowledge and operational data are treated as personal leverage and job security rather than shared organizational assets.
+              </li>
+              <li>
+                <strong>Hyper-Centralized Command:</strong> Junior officers and mid-level managers avoid independent initiative out of fear of punitive sanctions for tactical mistakes.
+              </li>
+              <li>
+                <strong>Ceremonial "No-Fail" Training:</strong> Scripted exercises designed to impress visiting superiors replace realistic stress-testing and candid after-action reviews.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-3d crimson-border anim-3d" style="--d: 3; margin-top: 1rem;">
+        <p style="font-size: 0.88rem; color: var(--text-slate); line-height: 1.5;">
+          <strong style="color: #fca5a5;">Shared Hypothesis:</strong> Both authors argue that when information flows upward through protective filters and authority remains tightly hoarded at the apex, organizations lose situational awareness during fast-moving crises.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 4: CRITICAL READING — CULTURAL vs INSTITUTIONAL vs ADMINISTRATIVE
+    ==================================================================== -->
+    <section class="slide" data-slide="3">
+      <span class="eyebrow crimson">03 • Critical Reading &amp; Analytical Distinction</span>
+      <h2 class="slide-h2">Beyond Cultural Determinism: Three Distinct Factor Layers</h2>
+
+      <!-- Critique Banner -->
+      <div class="card-3d crimson-border anim-3d" style="--d: 0; margin-bottom: 1rem; padding: 0.9rem 1.2rem;">
+        <p style="font-size: 0.88rem; color: var(--text-slate); line-height: 1.52;">
+          <strong style="color: var(--crimson);">Methodological Critique:</strong> While Patai and De Atkine identify real behavioral patterns, reducing institutional or military failures solely to <em>"static culture"</em> is analytically flawed. Modern public policy scholarship demonstrates that risk-averse silence and centralization are rational responses to <strong style="color: var(--text-white);">governance incentives and administrative design</strong>.
+        </p>
+      </div>
+
+      <!-- 3 Interactive 3D Cards -->
+      <div class="grid-3">
+        <!-- 1. Cultural Factors -->
+        <div class="card-3d anim-3d" style="--d: 1;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <span class="badge badge-gold" style="margin-bottom: 0.5rem;">Layer 01 • Cultural Factors</span>
+            <h3 style="font-size: 1.08rem; font-weight: 800; color: var(--gold-bright);">Values &amp; Social Norms</h3>
+            <ul class="bullet-list">
+              <li><strong>High Power Distance:</strong> Strong social deference to senior age, rank, and status.</li>
+              <li><strong>Face-Saving Etiquette:</strong> Reluctance to publicly contradict a superior's flawed assumption.</li>
+              <li><strong>Relational vs. Procedural Trust:</strong> Reliance on personal ties over formal institutional rules.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 2. Institutional Factors -->
+        <div class="card-3d cyan-border anim-3d" style="--d: 2;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <span class="badge badge-cyan" style="margin-bottom: 0.5rem;">Layer 02 • Institutional Factors</span>
+            <h3 style="font-size: 1.08rem; font-weight: 800; color: var(--cyan);">Governance &amp; Incentives</h3>
+            <ul class="bullet-list cyan">
+              <li><strong>Centralized Authority:</strong> Legal and political concentration of decision rights at the top.</li>
+              <li><strong>Loyalty-Over-Merit Promotions:</strong> Career advancement tied to compliance rather than critical candor.</li>
+              <li><strong>Weak Oversight &amp; Accountability:</strong> Absence of independent audit bodies and whistleblower protection.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 3. Administrative Factors -->
+        <div class="card-3d emerald-border anim-3d" style="--d: 3;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <span class="badge badge-emerald" style="margin-bottom: 0.5rem;">Layer 03 • Administrative Factors</span>
+            <h3 style="font-size: 1.08rem; font-weight: 800; color: var(--emerald);">Systems &amp; Workflows</h3>
+            <ul class="bullet-list emerald">
+              <li><strong>Rigid Bureaucratic Hierarchies:</strong> Multi-layered approval chains that paralyze rapid action.</li>
+              <li><strong>Missing SOPs:</strong> Lack of standardized emergency escalation protocols and risk registers.</li>
+              <li><strong>Siloed Inter-Agency Data:</strong> Fragmented ministries with zero delegated operational authority.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 5: IMPACT ON RISK MANAGEMENT & DECISION-MAKING
+    ==================================================================== -->
+    <section class="slide" data-slide="4">
+      <span class="eyebrow">04 • Risk Governance Distortion Cascade</span>
+      <h2 class="slide-h2">Impact on Risk Management &amp; Crisis Decision-Making</h2>
+
+      <div class="grid-4">
+        <!-- Stage 1 -->
+        <div class="card-3d crimson-border anim-3d" style="--d: 1;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <span class="badge badge-crimson" style="margin-bottom: 0.55rem;">Stage 01 • Detection</span>
+            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-white); margin-bottom: 0.45rem;">
+              Risk Identification &amp; Upward Filtering
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-slate); line-height: 1.55;">
+              Fear of shame and punitive hierarchy suppress early warning signals. Subordinates filter out bad news and report only favorable metrics, blinding leadership to accumulating systemic hazards.
+            </p>
+          </div>
+        </div>
+
+        <!-- Stage 2 -->
+        <div class="card-3d anim-3d" style="--d: 2;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <span class="badge badge-gold" style="margin-bottom: 0.55rem;">Stage 02 • Assessment</span>
+            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-white); margin-bottom: 0.45rem;">
+              Risk Assessment &amp; Groupthink
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-slate); line-height: 1.55;">
+              Cultural deference discourages junior analysts from challenging senior assumptions. Without structured "red-teaming," worst-case probabilities are systematically underestimated.
+            </p>
+          </div>
+        </div>
+
+        <!-- Stage 3 -->
+        <div class="card-3d cyan-border anim-3d" style="--d: 3;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <span class="badge badge-cyan" style="margin-bottom: 0.55rem;">Stage 03 • Execution</span>
+            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-white); margin-bottom: 0.45rem;">
+              Centralized Decision Bottlenecks
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-slate); line-height: 1.55;">
+              Routine operational choices escalate to overloaded top executives while frontline responders freeze awaiting orders—causing fatal latency during fast-evolving emergencies.
+            </p>
+          </div>
+        </div>
+
+        <!-- Stage 4 -->
+        <div class="card-3d emerald-border anim-3d" style="--d: 4;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <span class="badge badge-emerald" style="margin-bottom: 0.55rem;">Stage 04 • Feedback</span>
+            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-white); margin-bottom: 0.45rem;">
+              Scapegoating vs. Systemic Audit
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-slate); line-height: 1.55;">
+              Post-crisis investigations prioritize face-saving and individual scapegoating over transparent root-cause institutional reform, ensuring identical vulnerabilities recur.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synthesis Equation -->
+      <div class="card-3d anim-3d" style="--d: 5; margin-top: 1rem; text-align: center;">
+        <p style="font-size: 0.9rem; font-weight: 700; color: var(--gold-bright);">
+          Upward Information Filtering + Centralized Command + Punitive Accountability = Catastrophic Policy Blind Spots
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 6: REAL-WORLD CASE STUDY — THE 2020 BEIRUT PORT EXPLOSION
+    ==================================================================== -->
+    <section class="slide" data-slide="5">
+      <span class="eyebrow crimson">05 • Real-World Public Policy &amp; Crisis Case Study</span>
+      <h2 class="slide-h2">The 2020 Beirut Port Explosion: Catastrophic Risk Governance Failure</h2>
+
+      <!-- Context Card -->
+      <div class="card-3d crimson-border anim-3d" style="--d: 0; margin-bottom: 1rem;" data-tilt>
+        <div class="card-glare"></div>
+        <div class="elevate-z-sm" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 260px;">
+            <span class="badge badge-crimson" style="margin-bottom: 0.4rem;">Empirical Context • August 4, 2020</span>
+            <p style="font-size: 0.9rem; color: var(--text-slate); line-height: 1.55;">
+              <strong style="color: var(--text-white);">2,750 tons of confiscated ammonium nitrate</strong> remained improperly stored in Hangar 12 at the Port of Beirut for over six years—despite repeated written technical warnings from port engineers, customs directors, and state security inspectors.
+            </p>
+          </div>
+          <div style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 0.75rem; padding: 0.65rem 0.95rem; min-width: 210px;">
+            <div style="font-size: 0.72rem; font-weight: 800; color: #fca5a5; text-transform: uppercase;">Core Diagnostic Insight</div>
+            <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-white); margin-top: 0.2rem;">
+              Known Hazard • Zero Risk Ownership
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Three-Factor Diagnostic -->
+      <div class="grid-3">
+        <!-- Administrative Failure -->
+        <div class="card-3d emerald-border anim-3d" style="--d: 1;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <span class="badge badge-emerald" style="margin-bottom: 0.5rem;">1. Administrative Failure</span>
+            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--emerald); margin-bottom: 0.4rem;">
+              Fragmented Jurisdiction &amp; Silos
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-slate); line-height: 1.55;">
+              Responsibility was splintered across Customs, the Port Authority, the Urgent Matters Judiciary, and multiple security agencies—with no unified Risk Owner or automated emergency disposal protocol.
+            </p>
+          </div>
+        </div>
+
+        <!-- Institutional Failure -->
+        <div class="card-3d cyan-border anim-3d" style="--d: 2;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <span class="badge badge-cyan" style="margin-bottom: 0.5rem;">2. Institutional Failure</span>
+            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--cyan); margin-bottom: 0.4rem;">
+              Patronage &amp; Liability Deflection
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-slate); line-height: 1.55;">
+              Politicized appointments and diffused accountability produced bureaucratic paralysis: officials circulated formal memos strictly to absolve personal legal liability rather than neutralize the hazard.
+            </p>
+          </div>
+        </div>
+
+        <!-- Cultural/Behavioral Dynamics -->
+        <div class="card-3d anim-3d" style="--d: 3;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <span class="badge badge-gold" style="margin-bottom: 0.5rem;">3. Cultural &amp; Behavioral Dynamics</span>
+            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--gold-bright); margin-bottom: 0.4rem;">
+              Deference &amp; Non-Confrontation
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-slate); line-height: 1.55;">
+              Deference to senior political-administrative hierarchies and avoidance of cross-agency confrontation prevented frontline engineers from escalating warnings publicly before catastrophe struck.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 7: PRACTICAL & ACTIONABLE POLICY SOLUTIONS
+    ==================================================================== -->
+    <section class="slide" data-slide="6">
+      <span class="eyebrow emerald">06 • Institutional &amp; Administrative Reform Roadmap</span>
+      <h2 class="slide-h2">Practical &amp; Actionable Policy Solutions</h2>
+
+      <div class="grid-2">
+        <!-- Solution 1 -->
+        <div class="card-3d emerald-border anim-3d" style="--d: 1;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+              <span class="badge badge-emerald">Solution 01 • Institutional Safety</span>
+              <span style="font-size: 0.74rem; color: var(--emerald); font-weight: 700;">Psychological Safety</span>
+            </div>
+            <h3 style="font-size: 1.08rem; font-weight: 800; color: var(--text-white); margin-bottom: 0.4rem;">
+              Blameless After-Action Reviews (AARs) &amp; Safe Reporting
+            </h3>
+            <p style="font-size: 0.86rem; color: var(--text-slate); line-height: 1.55;">
+              Institutionalize legally protected whistleblowing channels and non-punitive incident audits so frontline staff report early hazards candidly instead of engaging in face-saving cover-ups.
+            </p>
+          </div>
+        </div>
+
+        <!-- Solution 2 -->
+        <div class="card-3d cyan-border anim-3d" style="--d: 2;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+              <span class="badge badge-cyan">Solution 02 • Operational Agility</span>
+              <span style="font-size: 0.74rem; color: var(--cyan); font-weight: 700;">Mission Command</span>
+            </div>
+            <h3 style="font-size: 1.08rem; font-weight: 800; color: var(--text-white); margin-bottom: 0.4rem;">
+              Decentralized "Mission Command" Protocols
+            </h3>
+            <p style="font-size: 0.86rem; color: var(--text-slate); line-height: 1.55;">
+              Pre-delegate emergency decision thresholds, evacuation authority, and rapid-response budgets to frontline operational directors governed by clear Standard Operating Procedures (SOPs).
+            </p>
+          </div>
+        </div>
+
+        <!-- Solution 3 -->
+        <div class="card-3d anim-3d" style="--d: 3;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+              <span class="badge badge-gold">Solution 03 • Data Integration</span>
+              <span style="font-size: 0.74rem; color: var(--gold-bright); font-weight: 700;">Single Risk Owner</span>
+            </div>
+            <h3 style="font-size: 1.08rem; font-weight: 800; color: var(--text-white); margin-bottom: 0.4rem;">
+              Unified Inter-Agency Risk Dashboards
+            </h3>
+            <p style="font-size: 0.86rem; color: var(--text-slate); line-height: 1.55;">
+              Eliminate information hoarding by mandating shared real-time hazard registries across ministries and assigning a single, legally accountable Risk Owner for high-hazard public infrastructure.
+            </p>
+          </div>
+        </div>
+
+        <!-- Solution 4 -->
+        <div class="card-3d crimson-border anim-3d" style="--d: 4;" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+              <span class="badge badge-crimson">Solution 04 • Stress-Testing</span>
+              <span style="font-size: 0.74rem; color: #fca5a5; font-weight: 700;">Independent Red-Teaming</span>
+            </div>
+            <h3 style="font-size: 1.08rem; font-weight: 800; color: var(--text-white); margin-bottom: 0.4rem;">
+              Meritocratic Stress-Testing &amp; Wargaming
+            </h3>
+            <p style="font-size: 0.86rem; color: var(--text-slate); line-height: 1.55;">
+              Replace scripted ceremonial inspections with unannounced crisis simulations and independent red-team audits tied directly to merit-based leadership evaluation.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 8: SYNTHESIS & STRATEGIC CONCLUSION
+    ==================================================================== -->
+    <section class="slide" data-slide="7">
+      <div style="display: flex; flex-direction: column; justify-content: space-between; min-height: 100%; gap: 1rem;">
+        <div>
+          <span class="eyebrow">07 • Synthesis &amp; Strategic Conclusion</span>
+          <h2 class="slide-h2">Designing Resilient Public Policy Institutions</h2>
+
+          <div class="grid-2">
+            <!-- Core Synthesis -->
+            <div class="card-3d anim-3d" style="--d: 1;" data-tilt>
+              <div class="card-glare"></div>
+              <div class="elevate-z">
+                <span class="badge badge-gold" style="margin-bottom: 0.55rem;">Core Theoretical Synthesis</span>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-white); margin-bottom: 0.5rem;">
+                  Culture Shapes Tendencies; Institutions Determine Outcomes
+                </h3>
+                <p style="font-size: 0.9rem; color: var(--text-slate); line-height: 1.6;">
+                  Culture influences baseline behavioral habits, but <strong style="color: var(--gold-bright);">institutions and administrative architectures</strong> determine whether those tendencies become fatal vulnerabilities or manageable variables in governance.
+                </p>
+              </div>
+            </div>
+
+            <!-- Policy Takeaway -->
+            <div class="card-3d cyan-border anim-3d" style="--d: 2;" data-tilt>
+              <div class="card-glare"></div>
+              <div class="elevate-z">
+                <span class="badge badge-cyan" style="margin-bottom: 0.55rem;">Takeaway for Public Policy</span>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-white); margin-bottom: 0.5rem;">
+                  Institutionalizing Candor &amp; Decentralized Agility
+                </h3>
+                <p style="font-size: 0.9rem; color: var(--text-slate); line-height: 1.6;">
+                  Effective risk management requires designing <strong style="color: var(--cyan);">transparent, decentralized, and merit-driven administrative systems</strong> that reward analytical candor, cross-silo collaboration, and proactive crisis response.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Closing Academic Attribution Bar -->
+        <div class="card-3d anim-3d" style="--d: 3; border: 1.5px solid rgba(251, 191, 36, 0.55); background: linear-gradient(135deg, rgba(8, 15, 29, 0.86), rgba(245, 158, 11, 0.14), rgba(8, 15, 29, 0.86));" data-tilt>
+          <div class="card-glare"></div>
+          <div class="elevate-z-sm" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold-bright);">
+                Critical Review • Risk Management &amp; Public Policy
+              </div>
+              <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-white); margin-top: 0.2rem;">
+                <em>The Arab Mind</em> (Raphael Patai) &amp; <em>Why Arabs Lose Wars</em> (Norvell B. De Atkine)
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+              <div style="padding: 0.45rem 0.85rem; border-radius: 0.65rem; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.45);">
+                <div style="font-size: 0.66rem; color: #fde68a; text-transform: uppercase; font-weight: 700;">Supervised By</div>
+                <div style="font-size: 0.88rem; font-weight: 900; color: var(--gold-bright);">Prof. Dr. Ahmed El-Shoura Abu Zaid</div>
+              </div>
+              <div style="padding: 0.45rem 0.85rem; border-radius: 0.65rem; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45);">
+                <div style="font-size: 0.66rem; color: #6ee7b7; text-transform: uppercase; font-weight: 700;">Prepared By</div>
+                <div style="font-size: 0.88rem; font-weight: 900; color: var(--text-white);">Amal Emad</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Floating Navigation Bar -->
+  <footer class="nav-bottom">
+    <button type="button" id="btnPrev" class="nav-btn" onclick="prevSlide()" disabled>
+      <span>&larr;</span>
+      <span>Previous</span>
+    </button>
+
+    <div class="nav-hint">
+      Use <strong>&larr; / &rarr;</strong> or <strong>Space</strong> to navigate &bull; Press <strong>F</strong> for Fullscreen &bull; Press <strong>A</strong> for Arabic Speaker Notes
+    </div>
+
+    <button type="button" id="btnNext" class="nav-btn primary" onclick="nextSlide()">
+      <span>Next</span>
+      <span>&rarr;</span>
+    </button>
+  </footer>
+
+  <!-- Arabic Speaker Notes Modal -->
+  <div id="notesModal" class="modal-backdrop" onclick="if(event.target === this) toggleNotesModal(false)">
+    <div class="modal-card">
+      <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(245, 158, 11, 0.3); padding-bottom: 0.65rem; margin-bottom: 0.85rem;">
+        <div>
+          <span style="font-size: 0.74rem; color: var(--cyan); font-weight: 700;" id="modalSlideBadge">الشريحة 1 من 8</span>
+          <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--gold-bright);" id="modalTitle">ملاحظات المتحدث بالعربية</h3>
+        </div>
+        <button type="button" onclick="toggleNotesModal(false)" style="background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; border-radius: 0.5rem; padding: 0.25rem 0.65rem; cursor: pointer; font-weight: 800;">
+          ✕
+        </button>
+      </div>
+      <p id="modalBody" style="font-size: 0.94rem; line-height: 1.75; color: var(--text-slate);"></p>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. ARABIC SPEAKER NOTES DATA (ON-DEMAND MODAL)
+    ========================================================================= */
+    const arabicSpeakerNotes = [
+      {
+        title: "الشريحة الأولى: العنوان والاعتمادات الأكاديمية",
+        body: "نبدأ العرض بتقديم الكتابين محل الدراسة النقدية: كتاب «العقل العربي» لرافائيل باتاي (1973)، وكتاب «لماذا يخسر العرب الحروب» لنورفيل دي أتكين (1999)، تحت إشراف الأستاذ الدكتور أحمد الشورى أبو زيد، وإعداد وتقديم الطالبة أمل عماد، في إطار تحليل العوامل الثقافية والمؤسسية والإدارية في إدارة المخاطر وصنع السياسات العامة."
+      },
+      {
+        title: "الشريحة الثانية: التعريف بالعالِمين",
+        body: "رافائيل باتاي هو عالم أنثروبولوجيا ثقافية درس البنية النفسية والاجتماعية وقيم الشرف والعيب والروابط القرابية في المجتمعات العربية. أما نورفيل دي أتكين فهو عقيد متقاعد في الجيش الأمريكي عمل مستشاراً عسكرياً في الشرق الأوسط، وركز على مركزية القيادة، واحتكار المعلومات، وأنماط التدريب العسكري."
+      },
+      {
+        title: "الشريحة الثالثة: أهم أفكار العالِمين",
+        body: "يركز باتاي على أولوية الولاء للجماعة القرابية وتجنب العيب الاجتماعي وحفظ ماء الوجه وتغليب البلاغة على التنفيذ. بينما يركز دي أتكين على التعامل مع المعلومة كأداة نفوذ تُحجب عن المرؤوسين، ومركزية القرار التي تشل مبادرة الصف الثاني، والتدريبات الشكلية التي تخفي نقاط الضعف."
+      },
+      {
+        title: "الشريحة الرابعة: القراءة النقدية والتمييز بين العوامل",
+        body: "ننتقد هنا اختزال الإخفاقات في «الحتمية الثقافية الثابتة»، ونميّز بين ثلاثة مستويات: العوامل الثقافية (القيم والأعراف وتوقير السلطة)، والعوامل المؤسسية (مركزية الحكم ونظم الحوافز والولاء على حساب الكفاءة)، والعوامل الإدارية (جمود اللوائح وغياب إجراءات التشغيل القياسية وعزلة الوزارات)."
+      },
+      {
+        title: "الشريحة الخامسة: تأثير العوامل في إدارة المخاطر واتخاذ القرار",
+        body: "تؤدي هذه العوامل إلى أربع تشوهات متتالية: حجب الإنذارات المبكرة خوفاً من العقاب، وسيادة التفكير الجمعي عند تقييم المخاطر، واختناق القرارات في القمة أثناء الأزمات، وأخيراً البحث عن كبش فداء بعد الأزمة بدلاً من الإصلاح المؤسسي الجذري."
+      },
+      {
+        title: "الشريحة السادسة: دراسة حالة واقعية — انفجار مرفأ بيروت 2020",
+        body: "يمثل انفجار مرفأ بيروت نموذجاً صارخاً لفشل حوكمة المخاطر؛ حيث بقيت 2750 طناً من نترات الأمونيوم مخزنة بشكل غير آمن لمدة 6 سنوات رغم التحذيرات الفنية المتكررة، وذلك بسبب تشتت الصلاحيات الإدارية، والمحاصصة المؤسسية وتقاذف المسؤولية القانونية، وثقافة تجنب المواجهة."
+      },
+      {
+        title: "الشريحة السابعة: الحلول العملية المقترحة",
+        body: "نقترح أربعة حلول عملية: مأسسة المراجعة النقدية غير العقابية وحماية المُبلّغين، وتطبيق القيادة بالمهمة وتفويض الصلاحيات الميدانية، وإنشاء لوحات مخاطر موحدة عابرة للوزارات مع تحديد مالك واضح للمخاطر، واعتماد المحاكاة المفاجئة والفرق الحمراء المستقلة."
+      },
+      {
+        title: "الشريحة الثامنة: الخلاصة والتوصيات الختامية",
+        body: "نخلص إلى أن الثقافة تشكل الميول السلوكية، لكن البنية المؤسسية والإدارية هي التي تحدد ما إذا كانت هذه الميول ستتحول إلى نقاط ضعف قاتلة أم متغيرات قابلة للإدارة. تتقدم الطالبة أمل عماد بالشكر للأستاذ الدكتور أحمد الشورى أبو زيد على إشرافه الكريم."
+      }
+    ];
+
+    /* =========================================================================
+       2. SLIDE NAVIGATION, FULLSCREEN ('F' KEY) & SPEAKER NOTES MODAL
+    ========================================================================= */
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const hudDots = document.getElementById('hudDots');
+    const slideCounter = document.getElementById('slideCounter');
+    const notesModal = document.getElementById('notesModal');
+
+    function buildDots() {
+      hudDots.innerHTML = '';
+      for (let i = 0; i < totalSlides; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dot-btn' + (i === 0 ? ' active' : '');
+        btn.setAttribute('aria-label', `Go to slide ${i + 1}`);
+        btn.onclick = () => goToSlide(i);
+        hudDots.appendChild(btn);
+      }
+    }
+
+    function updateModalContent(idx) {
+      const note = arabicSpeakerNotes[idx];
+      document.getElementById('modalSlideBadge').textContent = `الشريحة ${idx + 1} من ${totalSlides}`;
+      document.getElementById('modalTitle').textContent = note.title;
+      document.getElementById('modalBody').textContent = note.body;
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides || index === currentSlide) return;
+
+      const forward = index > currentSlide;
+      const outgoing = slides[currentSlide];
+      const incoming = slides[index];
+
+      slides.forEach((s) => s.classList.remove('active', 'exit-prev', 'exit-next'));
+      outgoing.classList.add(forward ? 'exit-prev' : 'exit-next');
+
+      incoming.scrollTop = 0;
+      incoming.classList.add('active');
+      currentSlide = index;
+
+      btnPrev.disabled = currentSlide === 0;
+      btnNext.disabled = currentSlide === totalSlides - 1;
+
+      slideCounter.textContent = `${String(currentSlide + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+
+      Array.from(hudDots.children).forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentSlide);
+      });
+
+      updateModalContent(currentSlide);
+      triggerRadarPulse();
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) goToSlide(currentSlide - 1);
+    }
+
+    function toggleNotesModal(forceState) {
+      const open = typeof forceState === 'boolean' ? forceState : !notesModal.classList.contains('open');
+      notesModal.classList.toggle('open', open);
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    async function toggleFullScreen() {
+      const isNativeFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const isPseudoFs = document.body.classList.contains('pseudo-fullscreen');
+
+      try {
+        if (!isNativeFs && !isPseudoFs) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            await el.requestFullscreen();
+          } else if (el.webkitRequestFullscreen) {
+            await el.webkitRequestFullscreen();
+          } else {
+            document.body.classList.add('pseudo-fullscreen');
+          }
+          showToast('Fullscreen Enabled (Press F or Esc to Exit)');
+        } else {
+          if (isNativeFs) {
+            if (document.exitFullscreen) {
+              await document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+              await document.webkitExitFullscreen();
+            }
+          }
+          document.body.classList.remove('pseudo-fullscreen');
+          showToast('Exited Fullscreen Mode');
+        }
+      } catch (err) {
+        document.body.classList.toggle('pseudo-fullscreen');
+        const active = document.body.classList.contains('pseudo-fullscreen');
+        showToast(active ? 'Expanded Fullscreen Active (Press F to Exit)' : 'Exited Fullscreen Mode');
+      }
+      setTimeout(resizeCanvas, 100);
+    }
+
+    // Keyboard Shortcuts: F for Fullscreen, A for Arabic Speaker Notes, Arrows/Space for Navigation
+    document.addEventListener('keydown', (e) => {
+      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
+
+      if (e.key === 'f' || e.key === 'F' || e.code === 'KeyF') {
+        e.preventDefault();
+        toggleFullScreen();
+        return;
+      }
+
+      if (e.key === 'a' || e.key === 'A' || e.code === 'KeyA') {
+        e.preventDefault();
+        toggleNotesModal();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (notesModal.classList.contains('open')) {
+          toggleNotesModal(false);
+          return;
+        }
+        if (document.body.classList.contains('pseudo-fullscreen')) {
+          document.body.classList.remove('pseudo-fullscreen');
+          setTimeout(resizeCanvas, 100);
+          return;
+        }
+      }
+
+      if (notesModal.classList.contains('open')) return;
+
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      }
+    });
+
+    // Touch Swipe Support
+    let touchStartX = 0;
+    let touchStartY = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    /* =========================================================================
+       3. MOUSE-TRACKING 3D TILT & GLARE ON CONTENT CARDS
+    ========================================================================= */
+    const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+
+    document.addEventListener('mousemove', (e) => {
+      mouse.targetX = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.targetY = (e.clientY / window.innerHeight) * 2 - 1;
+    });
+
+    function init3DTilt() {
+      document.querySelectorAll('[data-tilt]').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const gx = (x / rect.width) * 100;
+          const gy = (y / rect.height) * 100;
+          const rotY = ((x / rect.width) - 0.5) * 11;
+          const rotX = -((y / rect.height) - 0.5) * 11;
+
+          card.style.setProperty('--gx', `${gx}%`);
+          card.style.setProperty('--gy', `${gy}%`);
+          card.style.transform = `perspective(1100px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateZ(8px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+        });
+      });
+    }
+
+    /* =========================================================================
+       4. 60FPS CUSTOM 3D PROJECTION ENGINE (<canvas id="bgCanvas">)
+          - Continuously moving 3D perspective tactical grid floor
+          - Rotating 3D wireframe strategic icosahedron/globe with glowing nodes
+          - Active sweeping radar ring
+          - Animated parabolic ballistic/strategic trajectory arcs with pulses
+          - Interactive 3D camera parallax responding to mouse movement
+    ========================================================================= */
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Build 3D Wireframe Geodesic Icosahedron Geometry
+    const phi = (1 + Math.sqrt(5)) / 2;
+    const rawVerts = [
+      [-1,  phi,  0], [ 1,  phi,  0], [-1, -phi,  0], [ 1, -phi,  0],
+      [ 0, -1,  phi], [ 0,  1,  phi], [ 0, -1, -phi], [ 0,  1, -phi],
+      [ phi,  0, -1], [ phi,  0,  1], [-phi,  0, -1], [-phi,  0,  1]
+    ].map(([x, y, z]) => {
+      const len = Math.hypot(x, y, z);
+      return { x: x / len, y: y / len, z: z / len };
+    });
+
+    const icoEdges = [];
+    for (let i = 0; i < rawVerts.length; i++) {
+      for (let j = i + 1; j < rawVerts.length; j++) {
+        const d = Math.hypot(
+          rawVerts[i].x - rawVerts[j].x,
+          rawVerts[i].y - rawVerts[j].y,
+          rawVerts[i].z - rawVerts[j].z
+        );
+        if (d < 1.15) icoEdges.push([i, j]);
+      }
+    }
+
+    // Strategic Trajectory Arcs connecting vertex pairs
+    const trajectoryArcs = [
+      { a: 0, b: 9, t: 0.12, speed: 0.0045, color: '#fbbf24' },
+      { a: 5, b: 8, t: 0.48, speed: 0.0040, color: '#38bdf8' },
+      { a: 11, b: 3, t: 0.76, speed: 0.0048, color: '#ef4444' },
+      { a: 1, b: 10, t: 0.30, speed: 0.0038, color: '#10b981' },
+      { a: 4, b: 7, t: 0.62, speed: 0.0042, color: '#fbbf24' }
+    ];
+
+    const shockwaves = [];
+    let gridOffset = 0;
+    let radarSweep = 0;
+    let globeRotY = 0;
+    let globeRotX = 0.25;
+    let pulseSurge = 0;
+
+    function triggerRadarPulse() {
+      pulseSurge = 1.0;
+      shockwaves.push({
+        x: W * 0.5,
+        y: H * 0.48,
+        r: 25,
+        maxR: Math.max(W, H) * 0.55,
+        alpha: 0.72,
+        color: '#fbbf24'
+      });
+    }
+
+    function rotate3D(v, ax, ay) {
+      // Rotate Y
+      const cosY = Math.cos(ay);
+      const sinY = Math.sin(ay);
+      const x1 = v.x * cosY - v.z * sinY;
+      const z1 = v.z * cosY + v.x * sinY;
+
+      // Rotate X
+      const cosX = Math.cos(ax);
+      const sinX = Math.sin(ax);
+      const y2 = v.y * cosX - z1 * sinX;
+      const z2 = z1 * cosX + v.y * sinX;
+
+      return { x: x1, y: y2, z: z2 };
+    }
+
+    function drawPerspectiveGrid(camX, camY) {
+      const horizonY = H * 0.38 + camY * 22;
+      const vanishX = W * 0.5 + camX * 55;
+
+      // Obsidian-Navy Vertical Backdrop Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, '#050a14');
+      skyGrad.addColorStop(0.4, '#0b1528');
+      skyGrad.addColorStop(1, '#060d1c');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Ambient Strategic Horizon Glow
+      const glow = ctx.createRadialGradient(vanishX, horizonY, 12, vanishX, horizonY, W * 0.65);
+      glow.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
+      glow.addColorStop(0.45, 'rgba(56, 189, 248, 0.11)');
+      glow.addColorStop(1, 'rgba(5, 10, 20, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Clipped 3D Perspective Grid Floor
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, horizonY, W, H - horizonY);
+      ctx.clip();
+
+      const cols = 22;
+      const floorSpan = W * 1.5;
+      for (let i = -cols; i <= cols; i++) {
+        const ratio = i / cols;
+        const bx = vanishX + ratio * floorSpan;
+        const tx = vanishX + ratio * (floorSpan * 0.08);
+        const alpha = (1 - Math.abs(ratio) * 0.72) * 0.35;
+
+        ctx.strokeStyle = i % 3 === 0
+          ? `rgba(245, 158, 11, ${alpha.toFixed(3)})`
+          : `rgba(56, 189, 248, ${(alpha * 0.85).toFixed(3)})`;
+        ctx.lineWidth = i % 3 === 0 ? 1.3 : 0.9;
+        ctx.beginPath();
+        ctx.moveTo(tx, horizonY);
+        ctx.lineTo(bx, H);
+        ctx.stroke();
+      }
+
+      const rows = 16;
+      for (let r = 0; r < rows; r++) {
+        const p = ((r + gridOffset) % rows) / rows;
+        const depth = Math.pow(p, 2.1);
+        const y = horizonY + depth * (H - horizonY);
+        const alpha = Math.min(0.44, depth * 0.5);
+
+        ctx.strokeStyle = r % 4 === 0
+          ? `rgba(251, 191, 36, ${alpha.toFixed(3)})`
+          : `rgba(56, 189, 248, ${(alpha * 0.8).toFixed(3)})`;
+        ctx.lineWidth = 0.8 + depth * 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Horizon Line
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(W, horizonY);
+      ctx.stroke();
+    }
+
+    function drawSweepingRadarAndGlobe(camX, camY) {
+      const cx = W * 0.5 + camX * 30;
+      const cy = H * 0.48 + camY * 22;
+      const radius = Math.min(W, H) * 0.31;
+
+      // 1. Sweeping 3D-Tilted Radar Ring
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, 0.82);
+
+      [0.45, 0.76, 1.04].forEach((mult, idx) => {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * mult, 0, Math.PI * 2);
+        ctx.strokeStyle = idx === 2 ? 'rgba(251, 191, 36, 0.42)' : 'rgba(56, 189, 248, 0.25)';
+        ctx.lineWidth = idx === 2 ? 1.8 : 1.1;
+        ctx.stroke();
+      });
+
+      // Radar Sweep Cone
+      const span = 0.65;
+      const slices = 16;
+      for (let s = 0; s < slices; s++) {
+        const f = s / slices;
+        const a1 = radarSweep - f * span;
+        const a2 = radarSweep - ((s + 1) / slices) * span;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius * 1.04, a2, a1);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(245, 158, 11, ${(1 - f) * 0.14})`;
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(radarSweep) * radius * 1.04, Math.sin(radarSweep) * radius * 1.04);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.82)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Rotating 3D Wireframe Strategic Icosahedron / Globe
+      const focal = 620;
+      const projVerts = rawVerts.map((v) => {
+        const r = rotate3D(v, globeRotX + camY * 0.25, globeRotY + camX * 0.35);
+        const scaledX = r.x * radius * 0.78;
+        const scaledY = r.y * radius * 0.78;
+        const scaledZ = r.z * radius * 0.78;
+        const perspective = focal / (focal - scaledZ);
+        return {
+          sx: cx + scaledX * perspective,
+          sy: cy + scaledY * perspective,
+          z: r.z,
+          p: perspective
+        };
+      });
+
+      // Wireframe Edges
+      icoEdges.forEach(([i, j]) => {
+        const v1 = projVerts[i];
+        const v2 = projVerts[j];
+        const avgZ = (v1.z + v2.z) * 0.5;
+        const alpha = 0.22 + (avgZ + 1) * 0.24;
+
+        ctx.beginPath();
+        ctx.moveTo(v1.sx, v1.sy);
+        ctx.lineTo(v2.sx, v2.sy);
+        ctx.strokeStyle = avgZ > 0
+          ? `rgba(56, 189, 248, ${alpha.toFixed(3)})`
+          : `rgba(245, 158, 11, ${(alpha * 0.75).toFixed(3)})`;
+        ctx.lineWidth = avgZ > 0 ? 1.5 : 0.9;
+        ctx.stroke();
+      });
+
+      // Glowing Nodes
+      projVerts.forEach((v, idx) => {
+        const front = v.z > 0;
+        const nodeR = (front ? 3.8 : 2.3) * v.p;
+        ctx.beginPath();
+        ctx.arc(v.sx, v.sy, nodeR + 4, 0, Math.PI * 2);
+        ctx.fillStyle = idx % 3 === 0 ? 'rgba(251, 191, 36, 0.22)' : 'rgba(56, 189, 248, 0.22)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(v.sx, v.sy, nodeR, 0, Math.PI * 2);
+        ctx.fillStyle = idx % 3 === 0 ? '#fbbf24' : '#38bdf8';
+        ctx.fill();
+      });
+
+      // 3. Parabolic Ballistic / Strategic Trajectory Arcs with Moving Pulses
+      trajectoryArcs.forEach((arc) => {
+        arc.t += arc.speed;
+        if (arc.t >= 1) {
+          arc.t = 0;
+          const dest = projVerts[arc.b];
+          shockwaves.push({
+            x: dest.sx,
+            y: dest.sy,
+            r: 4,
+            maxR: 54,
+            alpha: 0.78,
+            color: arc.color
+          });
+        }
+
+        const p0 = projVerts[arc.a];
+        const p2 = projVerts[arc.b];
+        const midX = (p0.sx + p2.sx) * 0.5;
+        const midY = Math.min(p0.sy, p2.sy) - 85;
+
+        ctx.save();
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.moveTo(p0.sx, p0.sy);
+        ctx.quadraticCurveTo(midX, midY, p2.sx, p2.sy);
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.26)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.restore();
+
+        const t = arc.t;
+        const inv = 1 - t;
+        const bx = inv * inv * p0.sx + 2 * inv * t * midX + t * t * p2.sx;
+        const by = inv * inv * p0.sy + 2 * inv * t * midY + t * t * p2.sy;
+
+        const t0 = Math.max(0, t - 0.16);
+        const inv0 = 1 - t0;
+        const tx = inv0 * inv0 * p0.sx + 2 * inv0 * t0 * midX + t0 * t0 * p2.sx;
+        const ty = inv0 * inv0 * p0.sy + 2 * inv0 * t0 * midY + t0 * t0 * p2.sy;
+
+        const grad = ctx.createLinearGradient(tx, ty, bx, by);
+        grad.addColorStop(0, 'rgba(251, 191, 36, 0)');
+        grad.addColorStop(1, arc.color);
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(bx, by);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+      });
+
+      // 4. Shockwave Ripples
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 1.4;
+        sw.alpha -= 0.015;
+        if (sw.alpha <= 0 || sw.r >= sw.maxR) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = sw.alpha;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    let prevTime = 0;
+    function animate(now) {
+      const dt = Math.min(0.05, (now - prevTime) / 1000 || 0.016);
+      prevTime = now;
+
+      mouse.x += (mouse.targetX - mouse.x) * 0.06;
+      mouse.y += (mouse.targetY - mouse.y) * 0.06;
+
+      gridOffset = (gridOffset + dt * 1.4) % 16;
+      radarSweep = (radarSweep + dt * (0.68 + pulseSurge * 1.4)) % (Math.PI * 2);
+      globeRotY += dt * (0.28 + pulseSurge * 0.55);
+      pulseSurge = Math.max(0, pulseSurge - dt * 1.7);
+
+      drawPerspectiveGrid(mouse.x, mouse.y);
+      drawSweepingRadarAndGlobe(mouse.x, mouse.y);
+
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      buildDots();
+      init3DTilt();
+      updateModalContent(0);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
